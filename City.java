@@ -14,10 +14,32 @@ public class City
 	boolean stop;
 	int stopLength;
 	int arrivalTime;
-	
+
+	// city constructor
 	public City(String name, int timezone)
 	{
 		this.name = name;
 		this.timezone = timezone;
+		this.stopLength = 0;
+	}
+
+	// method to convert a city to a stop
+	public void setStop(int stopLength)
+	{
+		this.stop = true;
+		this.stopLength = stopLength;
+	}
+
+	// method to convert a stop back into a city
+	public void removeStop()
+	{
+		this.stop = false;
+		this.stopLength = 0;
+	}
+
+	// change the arrival time of the city
+	public void setArrivalTime(int arrivalTime)
+	{
+		this.arrivalTime = arrivalTime;
 	}
 }

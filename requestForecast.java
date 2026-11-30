@@ -14,7 +14,7 @@ public class requestForecast
     {
         // use calculate times
         // use initForecastPlan
-        getForecast();
+        trip.getForecast();
         String display = prepDisplay();
         return display;
     }

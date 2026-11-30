@@ -1,4 +1,6 @@
+import java.io.FileNotFoundException;
 import java.util.ArrayList;
+import java.io.PrintWriter;
 import java.util.Scanner;
 /****************************************
  * Trip object and related methods
@@ -33,28 +35,113 @@ public class Trip
 
     public void addCity(String cityName, int travelTime, int tzChange)
     {
-
+        
     }
 
     public void addStop(String cityName, int duration)
     {
-
+        cities.get(arrayIndex).setStop(duration);
     }
 
-    public void saveTrip()
+    public void saveTrip(Trip trip)
     {
+        int i;
+        // save trip information to "Save.txt"
+        try (PrintWriter writer = new PrintWriter("Save.txt"))
+        {
+            // define start of trip
+            writer.println("{");
 
+            // print all info in segments (maybe trip segment could use a print method)
+            for(i = 0; i < trip.segments.size(); i++)
+            {
+                writer.printf("\n");
+            }
+
+            // print all info in cities (maybe city could use a print method)
+            for(i = 0; i < trip.cities.size(); i++)
+            {
+                writer.printf("\n");
+            }
+
+            // info of arraylists in weatherplan
+
+            // print start time
+            writer.printf("%d\n", trip.name);
+
+
+            writer.println("}");
+        }
+        catch (FileNotFoundException e)
+        {
+            System.out.println("file not found: " + e.getMessage());
+        }
     }
 
-    // replace void with "trip info to display"
-    public void loadTrip(/* scanner? */)
+    public ArrayList<Trip> loadTrip()
     {
+        ArrayList<Trip> trips = new ArrayList<>();
+        ArrayList<String> tripInfo = new ArrayList<>();
+        String line;
+        int startTime;
+        double variability;
+        Trip currentTrip;
 
+        //try (Scanner fileReader = new Scanner(new File("Save.txt")))
+        //{
+        //    while (fileReader.hasNextLine())
+        //    {
+        //        line = reader.nextLine();
+        //
+        //        if (line.equals("{"))
+        //            {
+        //                while (fileReader.hasNextLine())
+        //                {
+        //                    line = reader.nextLine();
+        //
+        //                    if (line.equals("}"))
+        //                    {
+        //                        break;
+        //                    }
+        //
+        //                    tripInfo.add(line);
+        //                }
+
+        // get Trip Segments here
+
+        // get Cities here
+
+        // get Temps here
+
+        // get weather info here
+
+        //separating start time
+        //                startTime = Integer.parseInt
+        //                    (tripInfo.get(tripInfo.size() - 2));
+
+        // separating variability
+        //                double variability = Double.parseDouble
+        //                    (tripInfo.get(tripInfo.size() - 1));
+
+        // construct trip object here
+
+        // add new object to arrayList
+        //            }
+        //    }
+        //}
+        //catch (FileNotFoundException e)
+        //{
+        // some sort of error message to UI here
+        //}
+
+        return trips;
+        //}
     }
 
-    public Trip reverseTrip()
+    // may not need arguments or return type
+    public Trip reverseTrip(Trip trip)
     {
-
+        return trip;
     }
 
     public void calculateTimes()

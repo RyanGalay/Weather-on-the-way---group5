@@ -30,4 +30,11 @@ public class weatherPlan
     {
         return weather;
     }
+
+    // Returns the hard coded weather plan
+    @Override
+    public String toString()
+    {
+        return "Moncton - arrival time 10:30am - 30% chance of rain\n Halifax - arrival time 1:20pm - 10% chance of rain.";
+    }
 }

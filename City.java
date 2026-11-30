@@ -37,6 +37,11 @@ public class City
 		this.stopLength = 0;
 	}
 
+	public int getArrivalTime()
+	{
+		return arrivalTime;
+	}
+
 	// change the arrival time of the city
 	public void setArrivalTime(int arrivalTime)
 	{

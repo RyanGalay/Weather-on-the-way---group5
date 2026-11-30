@@ -9,7 +9,8 @@ import java.util.ArrayList;
 
 public class weatherPlan
 {
-    // array lists
+    // array lists (weather info for origin city is not included)
+    // temps may not be needed
     ArrayList<double> temps;
     ArrayList<String> weather;
 

@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Scanner;
 /****************************************
  * Trip object and related methods
  *
@@ -13,26 +14,80 @@ public class Trip
     ArrayList<tripSegment> segments;
     ArrayList<City> cities;
     weatherPlan plan;
-    int startTime;
-    double variability;
+    String name;
+    City prevCity;
 
     // constructor
-    public Trip()
+    public Trip(String name)
     {
         segments = new ArrayList<>();
         cities = new ArrayList<>();
         plan = new weatherPlan();
+        this.name = name;
     }
 
-    // set start time when ready
-    public void setStartTime(int startTime)
+    public void addOrigin(String cityName)
     {
-        this.startTime = startTime;
+
     }
 
-    // set variability
-    public void setVariability(double variability)
+    public void addCity(String cityName, int travelTime, int tzChange)
     {
-        this.variability = variability;
+
+    }
+
+    public void addStop(String cityName, int duration)
+    {
+
+    }
+
+    public void saveTrip()
+    {
+
+    }
+
+    // replace void with "trip info to display"
+    public void loadTrip(/* scanner? */)
+    {
+
+    }
+
+    public Trip reverseTrip()
+    {
+
+    }
+
+    public void calculateTimes()
+    {
+
+    }
+
+    public void initForecastPlan()
+    {
+
+    }
+
+    // method to retrieve weather information for whole trip
+    public void getForecast(String service)
+    {
+        int i;
+
+        // for each city
+        for(i = 1; i < cities.size(); i++)
+        {
+            if(cities.get(i).name == "Moncton")
+            {
+                plan.weather.add("30% chance of rain");
+            }
+            else if (cities.get(i).name == "Halifax")
+            {
+                plan.weather.add("10% chance of rain");
+            }
+        }
+    }
+
+    public String prepDisplay()
+    {
+
     }
 }

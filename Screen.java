@@ -9,6 +9,9 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.geometry.Pos;
 
 /**
  * Write a description of JavaFX class Screen here.
@@ -50,5 +53,49 @@ public class Screen extends Application
         title.setStyle("-fx-font-size: 24px;");
         
         tripDisplay = new Label("No trip selected");
+        
+        Button saveButton = new Button("Save Trip");
+        Button loadButton = new Button("Load Trip");
+        Button createButton = new Button("Create Trip");
+        Button editButton = new Button("Edit Trip");
+        
+        saveButton.setOnAction(e -> saveTrip());
+        loadButton.setOnAction(e -> loadTrip());
+        createButton.setOnAction(e -> createTrip());
+        editButton.setOnAction(e -> editTrip());
+        
+        HBox buttons = new HBox(10);
+        buttons.getChildren().addAll(saveButton, loadButton, createButton,
+            editButton);
+        buttons.setAlignment(Pos.CENTER);
+        
+        VBox layout = new VBox(20);
+        layout.setPadding(new Insets(20));
+        layout.setAlignment(Pos.CENTER);
+        layout.getChildren().addAll(title, tripDisplay, buttons);
+        
+        Scene scene = new Scene(layout, 700, 400);
+        stage.setScene(scene);
+        
+    }
+    
+    public void saveTrip()
+    {
+        
+    }
+    
+    public void loadTrip()
+    {
+        
+    }
+    
+    public void createTrip()
+    {
+        
+    }
+    
+    public void editTrip()
+    {
+        
     }
 }

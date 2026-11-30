@@ -35,12 +35,12 @@ public class Trip
 
     public void addCity(String cityName, int travelTime, int tzChange)
     {
-
+        
     }
 
     public void addStop(String cityName, int duration)
     {
-
+        cities.get(arrayIndex).setStop(duration);
     }
 
     public void saveTrip(Trip trip)

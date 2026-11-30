@@ -38,7 +38,7 @@ public class Trip
         
     }
 
-    public void addStop(String cityName, int duration)
+    public void addStop(int arrayIndex, int duration)
     {
         cities.get(arrayIndex).setStop(duration);
     }

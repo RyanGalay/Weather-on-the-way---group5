@@ -11,13 +11,11 @@ public class weatherPlan
 {
     // array lists (weather info for origin city is not included)
     // temps may not be needed
-    ArrayList<Double> temps;
-    ArrayList<String> weather;
+    ArrayList<Double> temps = new ArrayList<>();;
+    ArrayList<String> weather = new ArrayList<>();;
 
     public weatherPlan()
     {
-        temps = new ArrayList<>();
-        weather = new ArrayList<>();
     }
 
     // getter methods may be unnecessary, but they're here

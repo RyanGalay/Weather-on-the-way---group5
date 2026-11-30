@@ -52,9 +52,10 @@ public class Trip
 
     }
 
-    public Trip reverseTrip()
+    // may not need arguments or return type
+    public Trip reverseTrip(Trip trip)
     {
-
+        return trip;
     }
 
     public void calculateTimes()

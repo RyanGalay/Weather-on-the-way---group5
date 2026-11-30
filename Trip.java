@@ -86,8 +86,9 @@ public class Trip
         }
     }
 
+    // Returns the current current forecast
     public String prepDisplay()
     {
-
+        return prepDisplay.prepare(plan);
     }
 }

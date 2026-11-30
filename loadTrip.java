@@ -19,27 +19,27 @@ public class loadTrip
         double variability;
         Trip currentTrip;
             
-        try (Scanner fileReader = new Scanner(new File("Save.txt")))
-        {
-            while (fileReader.hasNextLine())
-            {
-                line = reader.nextLine();
-                
-                if (line.equals("{"))
-                    {
-                        while (fileReader.hasNextLine())
-                        {
-                            line = reader.nextLine();
-                            
-                            if (line.equals("}"))
-                            {
-                                break;
-                            }
-                            
-                            tripInfo.add(line);
-                        }
+        //try (Scanner fileReader = new Scanner(new File("Save.txt")))
+        //{
+        //    while (fileReader.hasNextLine())
+        //    {
+        //        line = reader.nextLine();
+        //        
+        //        if (line.equals("{"))
+        //            {
+        //                while (fileReader.hasNextLine())
+        //                {
+        //                    line = reader.nextLine();
+        //                    
+        //                    if (line.equals("}"))
+        //                    {
+        //                        break;
+        //                    }
+        //                    
+        //                    tripInfo.add(line);
+        //                }
                         
-                        // get Trip Segments here
+                    // get Trip Segments here
                         
                         // get Cities here
                         
@@ -48,25 +48,25 @@ public class loadTrip
                         // get weather info here
                         
                         //separating start time
-                        startTime = Integer.parseInt
-                            (tripInfo.get(tripInfo.size() - 2));
+        //                startTime = Integer.parseInt
+        //                    (tripInfo.get(tripInfo.size() - 2));
                         
                         // separating variability
-                        double variability = Double.parseDouble
-                            (tripInfo.get(tripInfo.size() - 1));
+        //                double variability = Double.parseDouble
+        //                    (tripInfo.get(tripInfo.size() - 1));
                             
                         // construct trip object here
                         
                         // add new object to arrayList
-                    }
-            }
-        }
-        catch (FileNotFoundException e)
-        {
+        //            }
+        //    }
+        //}
+        //catch (FileNotFoundException e)
+        //{
             // some sort of error message to UI here
-        }
+        //}
         
         return trips;
-        }
+        //}
     }
 }

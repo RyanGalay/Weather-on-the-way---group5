@@ -1,9 +1,9 @@
 
 /**
- * Write a description of class addCity here.
+ * Method to add a city to a trip
  *
- * @author (your name)
- * @version (a version number or a date)
+ * @author Nate Hanson
+ * @version Monday Nov. 30, 2026
  */
 public class addCity
 {

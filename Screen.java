@@ -14,10 +14,10 @@ import javafx.scene.layout.VBox;
 import javafx.geometry.Pos;
 
 /**
- * Write a description of JavaFX class Screen here.
+ * The UI of the Weather-On-The-Way app.
  *
- * @author (your name)
- * @version (a version number or a date)
+ * @author Nate Hanson
+ * @version Monday, Nov. 30, 2026
  */
 public class Screen extends Application
 {

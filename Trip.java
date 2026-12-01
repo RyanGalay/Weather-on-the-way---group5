@@ -30,12 +30,16 @@ public class Trip
 
     public void addOrigin(String cityName)
     {
-
+        prevCity = new City(cityName, 0);
+        cities.add(prevCity);
     }
 
     public void addCity(String cityName, int travelTime, int tzChange)
     {
-        
+        City tempCity = new City(cityName, tzChange);
+        cities.add(tempCity);
+        tripSegment segment = new tripSegment(prevCity, tempCity);
+        prevCity = tempCity;
     }
 
     public void addStop(int arrayIndex, int duration)

@@ -34,7 +34,7 @@ public class Screen extends Application
      * It is called after the init() method has returned and after 
      * the system is ready for the application to begin running.
      *
-     * @param  stage the primary stage for this application.
+     * stage the primary stage for this application.
      */
     @Override
     public void start(Stage primaryStage)

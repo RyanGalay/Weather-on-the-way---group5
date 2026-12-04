@@ -36,9 +36,16 @@ public class Trip
 
     public void addCity(String cityName, int travelTime, int tzChange)
     {
+        // create city and add to arraylist
         City tempCity = new City(cityName, tzChange);
         cities.add(tempCity);
+
+        // create tripsegment and add to arraylist
         tripSegment segment = new tripSegment(prevCity, tempCity);
+        segment.setInterval(travelTime);
+        segments.add(segment);
+
+        // set previous city to new last city
         prevCity = tempCity;
     }
 
@@ -47,7 +54,8 @@ public class Trip
         cities.get(arrayIndex).setStop(duration);
     }
 
-    public void saveTrip(Trip trip)
+    // method to save trip info to file -- CHANGE TO MAKE APPEND RATHER THSN REPLACE --
+    public void saveTrip()
     {
         int i;
         // save trip information to "Save.txt"
@@ -56,24 +64,14 @@ public class Trip
             // define start of trip
             writer.println("{");
 
-            // print all info in segments (maybe trip segment could use a print method)
-            for(i = 0; i < trip.segments.size(); i++)
+            // print name of trip
+            writer.printf("%s\n", name);
+            // print all info in segments
+            for(i = 0; i < segments.size(); i++)
             {
-                writer.printf("\n");
+                writer.printf("%s", segments.get(i).toString());
             }
-
-            // print all info in cities (maybe city could use a print method)
-            for(i = 0; i < trip.cities.size(); i++)
-            {
-                writer.printf("\n");
-            }
-
-            // info of arraylists in weatherplan
-
-            // print start time
-            writer.printf("%d\n", trip.name);
-
-
+            // end of trip info
             writer.println("}");
         }
         catch (FileNotFoundException e)

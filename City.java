@@ -47,4 +47,9 @@ public class City
 	{
 		this.arrivalTime = arrivalTime;
 	}
+
+	public String toString()
+	{
+		return "+City\n"+ name +"\n"+ timezone+"\n-\n";
+	}
 }

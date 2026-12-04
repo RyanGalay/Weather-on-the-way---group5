@@ -24,4 +24,9 @@ public class tripSegment
     {
         this.interval = interval;
     }
+
+    public String toString()
+    {
+        return "&tripSegment:\n"+city1.toString()+""+city2.toString()+""+interval+"\n!\n";
+    }
 }

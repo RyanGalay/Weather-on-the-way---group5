@@ -1,6 +1,7 @@
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.io.PrintWriter;
+import java.io.File;
 import java.util.Scanner;
 /****************************************
  * Trip object and related methods
@@ -80,65 +81,74 @@ public class Trip
         }
     }
 
-    public ArrayList<Trip> loadTrip()
+    public static ArrayList<Trip> loadTrip()
     {
-        ArrayList<Trip> trips = new ArrayList<>();
-        ArrayList<String> tripInfo = new ArrayList<>();
-        String line;
-        int startTime;
-        double variability;
-        Trip currentTrip;
+	ArrayList<Trip> trips = new ArrayList<>();
+	String line;
+	Trip currentTrip;
 
-        //try (Scanner fileReader = new Scanner(new File("Save.txt")))
-        //{
-        //    while (fileReader.hasNextLine())
-        //    {
-        //        line = reader.nextLine();
-        //
-        //        if (line.equals("{"))
-        //            {
-        //                while (fileReader.hasNextLine())
-        //                {
-        //                    line = reader.nextLine();
-        //
-        //                    if (line.equals("}"))
-        //                    {
-        //                        break;
-        //                    }
-        //
-        //                    tripInfo.add(line);
-        //                }
+	try (Scanner fileReader = new Scanner(new File("Save.txt")))
+	{
+		while (fileReader.hasNextLine())
+		{
+			if (fileReader.nextLine().equals("{"))
+			{
+            			// Create trip using saved name
+				currentTrip = new Trip(fileReader.nextLine());
 
-        // get Trip Segments here
+				line = fileReader.nextLine();
 
-        // get Cities here
+				while (!line.equals("}"))
+				{
+					if (line.equals("&tripSegment:"))
+					{
+						// Read first city
+						fileReader.nextLine(); // Skip +City
+						String city1Name = fileReader.nextLine();
+						int city1Timezone = Integer.parseInt(
+							fileReader.nextLine());
+						fileReader.nextLine(); // Skip -
 
-        // get Temps here
+						// Read second city
+						fileReader.nextLine(); // Skip +City
+						String city2Name = fileReader.nextLine();
+						int city2Timezone = Integer.parseInt(
+							fileReader.nextLine());
+						fileReader.nextLine(); // Skip -
 
-        // get weather info here
+						// Read travel time
+						int interval = Integer.parseInt(
+							fileReader.nextLine());
 
-        //separating start time
-        //                startTime = Integer.parseInt
-        //                    (tripInfo.get(tripInfo.size() - 2));
+						fileReader.nextLine(); // Skip !
 
-        // separating variability
-        //                double variability = Double.parseDouble
-        //                    (tripInfo.get(tripInfo.size() - 1));
+						// Add origin if this is the first segment
+						if (currentTrip.cities.isEmpty())
+						{
+							currentTrip.addOrigin(city1Name);
+							currentTrip.prevCity.timezone = city1Timezone;
+						}
 
-        // construct trip object here
+						// Add destination city and segment
+						currentTrip.addCity(city2Name, interval,
+							city2Timezone);
+					}
 
-        // add new object to arrayList
-        //            }
-        //    }
-        //}
-        //catch (FileNotFoundException e)
-        //{
-        // some sort of error message to UI here
-        //}
+					line = fileReader.nextLine();
+				}
 
-        return trips;
-        //}
-    }
+				// Add completed trip to ArrayList
+				trips.add(currentTrip);
+			}
+		}
+	}
+	catch (FileNotFoundException e)
+	{
+		System.out.println("file not found: " + e.getMessage());
+	}
+
+	return trips;
+        }
 
     // may not need arguments or return type
     public Trip reverseTrip(Trip trip)

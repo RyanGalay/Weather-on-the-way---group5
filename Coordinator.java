@@ -87,16 +87,6 @@ public class Coordinator
         }
     }
 
-    public void reverseTrip()
-    {
-        // call reverse trip
-        trip.reverseTrip();
-    }
-
-    public void specPercVar(double var)
-    {
-
-    }
 
     // Prepare and return the forecast plan for the current trip.
     public String requestForecast(LocalDateTime startTime)

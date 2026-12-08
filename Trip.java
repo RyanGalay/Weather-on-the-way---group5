@@ -181,12 +181,6 @@ public class Trip
         return trips;
     }
 
-    // may not need arguments or return type
-    public Trip reverseTrip()
-    {
-        Trip trip = new Trip(name);
-        return trip;
-    }
 
     /**
      * 

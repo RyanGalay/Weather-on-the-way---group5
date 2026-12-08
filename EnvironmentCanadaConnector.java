@@ -31,6 +31,35 @@ public class EnvironmentCanadaConnector
         .connectTimeout(Duration.ofSeconds(10))
         .build();
 
+    // Check whether Environment Canada has a forecast location for the city.
+    public boolean isCityAvailable(String cityName)
+    {
+        try
+        {
+            // Request and read the list of matching forecast locations.
+            String response = getCityForecastData(cityName);
+            JsonObject result = JsonParser.parseString(response).getAsJsonObject();
+            JsonArray cities = result.getAsJsonArray("features");
+
+            // Report a response that does not contain the expected city list.
+            if (cities == null)
+            {
+                throw new IllegalStateException(
+                    "Environment Canada returned an invalid city response."
+                );
+            }
+
+            // A matching location means the city is available.
+            return !cities.isEmpty();
+        }
+        catch (com.google.gson.JsonParseException | UnsupportedOperationException e)
+        {
+            throw new IllegalStateException(
+                "Environment Canada returned an invalid city response.", e
+            );
+        }
+    }
+
     // Retrieve Environment Canada's forecast data for the supplied city name.
     public String getCityForecastData(String cityName)
     {

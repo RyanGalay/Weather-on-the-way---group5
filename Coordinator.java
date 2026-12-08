@@ -25,12 +25,16 @@ public class Coordinator
         trip = new Trip(name);
     }
 
+    // Check a city with Environment Canada before adding it to a trip.
+    public boolean isCityAvailable(String name)
+    {
+        return environmentCanadaConnector.isCityAvailable(name);
+    }
+
     public boolean addOrigin(String name)
     {
-        // default false to avoid mistakes
-        boolean success = false;
-
         // check if city exists in weather services
+        boolean success = isCityAvailable(name);
 
         // if city exists
         if(success)
@@ -43,10 +47,8 @@ public class Coordinator
 
     public boolean addCity(String name, int travelTime, int tzChange)
     {
-        // default false to avoid mistakes
-        boolean success = false;
-
         // check if city exists in weather services
+        boolean success = isCityAvailable(name);
 
         // if city exists
         if(success)

@@ -9,21 +9,26 @@ import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
 import java.time.LocalDateTime;
+import java.lang.classfile.Label;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
 
+import javax.swing.text.html.ListView;
 
-public class UI extends Application {
+
+public class UI extends Application 
+{
 
     private final Coordinator coordinator = Init.initialize();
     private final ObservableList<String> routeItems = FXCollections.observableArrayList();
     private Trip currentTrip;
 
     @Override
-    public void start(Stage stage) {
+    public void start(Stage stage) 
+    {
         stage.setTitle("Weather on the Way");
 
         // 1. Origin / Trip creation
@@ -84,87 +89,156 @@ public class UI extends Application {
         outputArea.setEditable(false);
         outputArea.setPrefHeight(165);
 
-        createTripBtn.setOnAction(e -> {
+        createTripBtn.setOnAction(e -> 
+        {
             String origin = originField.getText().trim();
-            if (origin.isEmpty()) {
+
+            if (origin.isEmpty()) 
+            {
                 outputArea.setText("Enter a starting city.");
                 return;
             }
+
+            // Check the origin before replacing the current trip.
+            try
+            {
+                if (!coordinator.isCityAvailable(origin))
+                {
+                    outputArea.setText(
+                        "Environment Canada could not find the city: " + origin
+                    );
+                    return;
+                }
+            }
+            catch (IllegalStateException ex)
+            {
+                // Show a service error while keeping the current trip.
+                outputArea.setText("Could not validate the city: " + ex.getMessage());
+                return;
+            }
+
             coordinator.startTrip(origin + " Trip");
             currentTrip = coordinator.trip;
             currentTrip.addOrigin(origin);
+
             refreshRouteList(routeListView);
+
             tripStatusLabel.setText("Trip: " + currentTrip.name);
             outputArea.setText("Created trip starting in " + origin + ".");
         });
 
-        addCityBtn.setOnAction(e -> {
-            if (currentTrip == null) {
+        addCityBtn.setOnAction(e -> 
+        {
+            if (currentTrip == null) 
+            {
                 outputArea.setText("Click 'Create Trip' first.");
                 return;
             }
+
             String cityName = cityField.getText().trim();
-            if (cityName.isEmpty()) {
+
+            if (cityName.isEmpty()) 
+            {
                 outputArea.setText("Enter a city name.");
                 return;
             }
-            try {
+
+            try 
+            {
                 double hours = Double.parseDouble(hoursField.getText().trim());
-                if (hours <= 0 || !Double.isFinite(hours)) {
+
+                if (hours <= 0 || !Double.isFinite(hours)) 
+                {
                     throw new NumberFormatException();
                 }
+                
                 int travelMins = (int) Math.round(hours * 60.0);
-                currentTrip.addCity(cityName, travelMins, 0);
+
+                // Check the city through the coordinator before adding it.
+                if (!coordinator.addCity(cityName, travelMins, 0))
+                {
+                    outputArea.setText(
+                        "Environment Canada could not find the city: " + cityName
+                    );
+                    return;
+                }
+
                 cityField.clear();
                 hoursField.clear();
+
                 refreshRouteList(routeListView);
+
                 outputArea.setText("Added " + cityName + " (" + hours + " hrs = " + travelMins + " mins, no stop).");
-            } catch (NumberFormatException ex) {
+            } 
+            catch (NumberFormatException ex) 
+            {
                 outputArea.setText("Enter a valid positive number of hours (e.g., 1.5 or 2.5).");
+            }
+            catch (IllegalStateException ex)
+            {
+                // Show a connection or service error without adding the city.
+                outputArea.setText("Could not validate the city: " + ex.getMessage());
             }
         });
 
-        makeStopBtn.setOnAction(e -> {
+        makeStopBtn.setOnAction(e -> 
+        {
             int idx = routeListView.getSelectionModel().getSelectedIndex();
-            if (currentTrip == null || idx <= 0 || idx >= currentTrip.cities.size()) {
+            
+            if (currentTrip == null || idx <= 0 || idx >= currentTrip.cities.size()) 
+            {
                 outputArea.setText("Select a route city (other than the origin) first.");
                 return;
             }
-            try {
+            try 
+            {
                 int mins = Integer.parseInt(stopMinsField.getText().trim());
                 if (mins < 0) throw new NumberFormatException();
                 City target = currentTrip.cities.get(idx);
                 target.setStop(mins);
                 refreshRouteList(routeListView);
                 outputArea.setText("Set " + target.name + " as a " + mins + "-minute stop.");
-            } catch (NumberFormatException ex) {
+            } 
+            catch (NumberFormatException ex) 
+            {
                 outputArea.setText("Enter a valid non-negative integer for stop minutes.");
             }
         });
 
-        clearStopBtn.setOnAction(e -> {
+        clearStopBtn.setOnAction(e -> 
+        {
             int idx = routeListView.getSelectionModel().getSelectedIndex();
-            if (currentTrip == null || idx <= 0 || idx >= currentTrip.cities.size()) {
+
+            if (currentTrip == null || idx <= 0 || idx >= currentTrip.cities.size()) 
+            {
                 outputArea.setText("Select a route city first.");
                 return;
             }
+
             City target = currentTrip.cities.get(idx);
             target.removeStop();
+
             refreshRouteList(routeListView);
             outputArea.setText("Removed stop from " + target.name + ".");
         });
 
-        getPlanBtn.setOnAction(e -> {
-            if (currentTrip == null || currentTrip.cities.size() < 2) {
+        getPlanBtn.setOnAction(e -> 
+        {
+            if (currentTrip == null || currentTrip.cities.size() < 2) 
+            {
                 outputArea.setText("Create a trip and add at least one city first.");
                 return;
             }
+
             LocalDate date = datePicker.getValue();
             LocalTime time = parseStartTime(startTimeField.getText());
-            if (date == null || time == null) {
+
+            if (date == null || time == null) 
+            {
                 outputArea.setText("Enter a valid date and start time (e.g., 9:00am).");
                 return;
             }
+
             // Combine the selected date and time for the UTC forecast request.
             LocalDateTime startTime = LocalDateTime.of(date, time);
 
@@ -193,38 +267,52 @@ public class UI extends Application {
 
     }
 
-    private void refreshRouteList(ListView<String> listView) {
-        if (currentTrip == null) {
+    private void refreshRouteList(ListView<String> listView) 
+    {
+        if (currentTrip == null) 
+        {
             routeItems.clear();
             return;
         }
+        
         int selected = (listView != null) ? listView.getSelectionModel().getSelectedIndex() : -1;
         routeItems.clear();
         int lastIndex = currentTrip.cities.size() - 1;
-        for (int i = 0; i < currentTrip.cities.size(); i++) {
+
+        for (int i = 0; i < currentTrip.cities.size(); i++) 
+        {
             City c = currentTrip.cities.get(i);
             String role = (i == 0) ? "Origin" : (i == lastIndex ? "Current End" : "Route City");
             String stopInfo = c.stop ? " [Stop: " + c.stopLength + " min]" : " [No Stop]";
             routeItems.add(c.name + " (" + role + ")" + (i == 0 ? "" : stopInfo));
         }
-        if (listView != null && selected >= 0 && selected < routeItems.size()) {
+
+        if (listView != null && selected >= 0 && selected < routeItems.size()) 
+        {
             listView.getSelectionModel().select(selected);
         }
     }
 
-    private LocalTime parseStartTime(String raw) {
+    private LocalTime parseStartTime(String raw) 
+    {
         if (raw == null) return null;
+
         String normalized = raw.trim().toUpperCase(Locale.ENGLISH).replaceAll("\\s+", "");
-        for (String fmt : new String[]{"h:mma", "ha", "H:mm", "HH:mm"}) {
-            try {
+
+        for (String fmt : new String[]{"h:mma", "ha", "H:mm", "HH:mm"}) 
+        {
+            try 
+            {
                 return LocalTime.parse(normalized, DateTimeFormatter.ofPattern(fmt, Locale.ENGLISH));
-            } catch (DateTimeParseException ignored) {
-            }
+            } 
+            catch (DateTimeParseException ignored) 
+            {}
         }
         return null;
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) 
+    {
         launch(args);
     }
 }

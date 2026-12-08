@@ -73,13 +73,13 @@ public class Coordinator
     {
         // revieve list of loaded trips
         int i;
-        ArrayList<Trip> trips = trip.loadTrip();
+        ArrayList<Trip> trips = Trip.loadTrip();
 
         // search for desired trip in list
         for(i = 0; i < trips.size(); i++)
         {
-            // if trip at index is desired trip
-            if(trips.get(i).equals(name))
+            // Compare the saved trip's name with the requested name.
+            if (trips.get(i).name.equals(name))
             {
                 // set current trip to trip at index
                 trip = trips.get(i);

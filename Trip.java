@@ -184,10 +184,11 @@ public class Trip
             segment.city2.setArrivalTime(time);
         }
     }
-
+    
+    // Create a fresh, empty weather plan for the next forecast request.
     public void initForecastPlan()
     {
-
+        plan = new weatherPlan();
     }
 
     // method to retrieve weather information for whole trip

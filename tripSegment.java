@@ -11,7 +11,7 @@ public class tripSegment
 {
     City city1;
     City city2;
-    int interval = 0;
+    double interval = 0;
     // constructor
     public tripSegment(City city1, City city2)
     {
@@ -20,7 +20,7 @@ public class tripSegment
     }
 
     // set a time interval (may be temporary)
-    public void setInterval(int interval)
+    public void setInterval(double interval)
     {
         this.interval = interval;
     }

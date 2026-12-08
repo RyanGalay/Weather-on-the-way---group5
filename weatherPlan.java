@@ -1,6 +1,8 @@
 import java.util.ArrayList;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 /****************************************
  * weatherPlan object and related methods
@@ -62,10 +64,32 @@ public class weatherPlan
         }
     }
 
-    // Returns the hard coded weather plan
+    // Convert the forecast entries into text for the UI to display.
     @Override
     public String toString()
     {
-        return "Moncton - arrival time 10:30am - 30% chance of rain\n Halifax - arrival time 1:20pm - 10% chance of rain.";
+        // Set the format for each destination's arrival date and time.
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM d, uuuu 'at' h:mm a", Locale.ENGLISH);
+        StringBuilder display = new StringBuilder();
+
+        // Add one line for each destination in the forecast plan.
+        for (ForecastEntry entry : forecastEntries)
+        {
+            // Separate each destination from the previous one.
+            if (display.length() > 0)
+            {
+                display.append("\n");
+            }
+
+            // Show the calculated arrival and its precipitation forecast.
+            display.append(entry.cityName)
+                .append(" - arrival ")
+                .append(entry.arrivalTime.format(formatter))
+                .append(" UTC - ")
+                .append(entry.chanceOfRain)
+                .append("% chance of precipitation");
+        }
+
+        return display.toString();
     }
 }

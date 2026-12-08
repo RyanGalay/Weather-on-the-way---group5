@@ -81,7 +81,7 @@ public class Trip
         }
     }
 
-    public static ArrayList<Trip> loadTrip()
+    public ArrayList<Trip> loadTrip()
     {
 	ArrayList<Trip> trips = new ArrayList<>();
 	String line;
@@ -151,8 +151,9 @@ public class Trip
         }
 
     // may not need arguments or return type
-    public Trip reverseTrip(Trip trip)
+    public Trip reverseTrip()
     {
+        Trip trip = new Trip(name);
         return trip;
     }
 

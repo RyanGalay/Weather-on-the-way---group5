@@ -158,7 +158,30 @@ public class Trip
 
     public void calculateTimes()
     {
-
+		double time = start;
+        double tempTZ;
+        
+        for (tripSegment segment : segments)
+        {
+            //add time between cities
+            time = time + segment.interval;
+            
+            //check for stop
+            if(segment.city2.stop == true)
+            {
+                time = time + segment.city2.stopLength;   
+            }
+            
+            //compare and add timezone changes
+            tempTZ = (segment.city1.timezone - segment.city2.timezone) * -1;
+            if(tempTZ != 0)
+            {
+                time = time + tempTZ;
+            }
+            
+            //set arrival time for city
+            segment.city2.setArrivalTime(time);
+        }
     }
 
     public void initForecastPlan()

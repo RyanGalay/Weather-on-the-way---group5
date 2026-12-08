@@ -9,14 +9,12 @@ import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
 import java.time.LocalDateTime;
-import java.lang.classfile.Label;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
 
-import javax.swing.text.html.ListView;
 
 public class UI extends Application {
 
@@ -193,26 +191,6 @@ public class UI extends Application {
         stage.setScene(new Scene(root, 840, 610));
         stage.show();
 
-        // --- TEMPORARY HARDCODED STARTUP TRIP (remove for full implementation) ---
-        loadSampleTripOnStartup(routeListView, tripStatusLabel, outputArea);
-    }
-
-    // --- TEMPORARY HARDCODED STARTUP TRIP (remove for full implementation) ---
-    private void loadSampleTripOnStartup(ListView<String> routeListView,
-                                         Label tripStatusLabel,
-                                         TextArea outputArea) {
-        currentTrip = new Trip("Saint John Trip");
-        currentTrip.addOrigin("Saint John");
-        currentTrip.addCity("Moncton", (int) Math.round(1.5 * 60.0), 0);
-        currentTrip.addCity("Halifax", (int) Math.round(2.5 * 60.0), 0);
-
-        if (currentTrip.cities.size() > 1) {
-            currentTrip.cities.get(1).setStop(20);
-        }
-
-        tripStatusLabel.setText("Trip: " + currentTrip.name);
-        refreshRouteList(routeListView);
-        outputArea.setText("Loaded temporary sample trip: Saint John -> Moncton (1.5 hrs, 20 min stop) -> Halifax (2.5 hrs).");
     }
 
     private void refreshRouteList(ListView<String> listView) {

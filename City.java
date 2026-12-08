@@ -10,10 +10,10 @@
 public class City
 {
 	String name;
-	int timezone;
+	double timezone;
 	boolean stop;
 	int stopLength;
-	int arrivalTime;
+	double arrivalTime;
 
 	// city constructor
 	public City(String name, int timezone)
@@ -37,13 +37,13 @@ public class City
 		this.stopLength = 0;
 	}
 
-	public int getArrivalTime()
+	public double getArrivalTime()
 	{
 		return arrivalTime;
 	}
 
 	// change the arrival time of the city
-	public void setArrivalTime(int arrivalTime)
+	public void setArrivalTime(double arrivalTime)
 	{
 		this.arrivalTime = arrivalTime;
 	}

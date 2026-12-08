@@ -12,13 +12,11 @@ import java.time.LocalDateTime;
 public class Coordinator 
 {
     private final EnvironmentCanadaConnector environmentCanadaConnector;
-    private final WeatherNetworkConnector weatherNetworkConnector;
     public Trip trip;
 
     public Coordinator()
     {
         environmentCanadaConnector = new EnvironmentCanadaConnector();
-        weatherNetworkConnector = new WeatherNetworkConnector();
     }
 
     public void startTrip(String name)

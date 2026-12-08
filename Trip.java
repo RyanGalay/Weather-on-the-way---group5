@@ -70,11 +70,26 @@ public class Trip
 
             // print name of trip
             writer.printf("%s\n", name);
+
             // print all info in segments
             for(i = 0; i < segments.size(); i++)
             {
                 writer.printf("%s", segments.get(i).toString());
             }
+
+            // Save the route position and duration of each stop.
+            for (i = 0; i < cities.size(); i++)
+            {
+                City city = cities.get(i);
+
+                if (city.stop)
+                {
+                    writer.println("&stop:");
+                    writer.println(i);
+                    writer.println(city.stopLength);
+                }
+            }
+            
             // end of trip info
             writer.println("}");
         }
@@ -139,6 +154,15 @@ public class Trip
                             // Restore the saved interval without losing its decimal value.
                             currentTrip.segments.get(currentTrip.segments.size() - 1)
                                 .setInterval(interval);
+                        }
+                        else if (line.equals("&stop:"))
+                        {
+                            // Read the saved route position and stop duration.
+                            int cityIndex = Integer.parseInt(fileReader.nextLine());
+                            int duration = Integer.parseInt(fileReader.nextLine());
+
+                            // Restore the stop on the matching city in the route.
+                            currentTrip.addStop(cityIndex, duration);
                         }
 
                         line = fileReader.nextLine();

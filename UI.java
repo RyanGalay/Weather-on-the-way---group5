@@ -7,16 +7,17 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
+import javafx.stage.FileChooser;
 
 import java.time.LocalDateTime;
-import java.lang.classfile.Label;
+import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
-
-import javax.swing.text.html.ListView;
+import java.io.File;
 
 
 public class UI extends Application 
@@ -88,6 +89,99 @@ public class UI extends Application
         TextArea outputArea = new TextArea();
         outputArea.setEditable(false);
         outputArea.setPrefHeight(165);
+
+        // Provide a file name and button for saving the current trip.
+        TextField saveFileField = new TextField();
+        saveFileField.setPromptText("File name (e.g., my-trip)");
+
+        Button saveTripButton = new Button("Save Trip");
+        Button loadTripButton = new Button("Load Trip");
+
+        HBox saveRow = new HBox(
+            10, new Label("File name:"), saveFileField, saveTripButton, loadTripButton
+        );
+        saveRow.setAlignment(Pos.CENTER_LEFT);
+
+        // Let the user select a saved file and display its trip.
+        loadTripButton.setOnAction(e -> 
+        {
+            // Open the file chooser for a text file.
+            FileChooser chooser = new FileChooser();
+            chooser.setTitle("Load Trip");
+            chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Text files", "*.txt")
+            );
+
+            File selectedFile = chooser.showOpenDialog(stage);
+
+            // Leave the current trip as it is when selection is cancelled.
+            if (selectedFile == null)
+            {
+                return;
+            }
+
+            try
+            {
+                // Load the file and make its trip available to the UI.
+                coordinator.loadTrip(selectedFile);
+                currentTrip = coordinator.trip;
+
+                // Refresh the route and trip name shown on screen.
+                refreshRouteList(routeListView);
+                tripStatusLabel.setText("Trip: " + currentTrip.name);
+                outputArea.setText(
+                    "Loaded trip from " + selectedFile.getName() + "."
+                );
+            }
+            catch (IOException | SecurityException ex)
+            {
+                // Display the error while retaining the current trip.
+                outputArea.setText("Could not load the trip: " + ex.getMessage());
+            }
+        });
+
+        // Save the trip under a new name and show the result.
+        saveTripButton.setOnAction(e -> {
+            // Require a trip and a file name.
+            if (currentTrip == null)
+            {
+                outputArea.setText("Create a trip before saving.");
+                return;
+            }
+
+            String fileName = saveFileField.getText().trim();
+
+            if (fileName.isEmpty())
+            {
+                outputArea.setText("Enter a file name for the trip.");
+                return;
+            }
+
+            // Add the text-file extension when it was not entered.
+            if (!fileName.toLowerCase(Locale.ROOT).endsWith(".txt"))
+            {
+                fileName += ".txt";
+            }
+
+            try
+            {
+                // Save the trip and confirm the selected name.
+                coordinator.saveTrip(fileName);
+                outputArea.setText("Trip saved to " + fileName + ".");
+            }
+            catch (FileAlreadyExistsException ex)
+            {
+                // Ask for a different name when the file already exists.
+                outputArea.setText(
+                    "A file with that name already exists. Choose another name."
+                );
+            }
+            catch (IOException | IllegalArgumentException | IllegalStateException ex)
+            {
+                // Show the reason the trip could not be saved.
+                outputArea.setText("Could not save the trip: " + ex.getMessage());
+            }
+        });
 
         createTripBtn.setOnAction(e -> 
         {
@@ -258,7 +352,7 @@ public class UI extends Application
         VBox root = new VBox(12,
                 originRow, new Separator(),
                 addCityRow, routeListView, stopRow, new Separator(),
-                scheduleRow, outputArea
+                scheduleRow, saveRow, outputArea
         );
         root.setPadding(new Insets(16));
 

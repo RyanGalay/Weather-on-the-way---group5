@@ -1,10 +1,17 @@
-import java.io.FileNotFoundException;
-import java.util.ArrayList;
-import java.io.PrintWriter;
-import java.io.File;
-import java.util.Scanner;
+
 import java.time.LocalDateTime;
 import java.math.BigDecimal;
+import java.io.FileNotFoundException;
+import java.util.ArrayList;
+import java.util.Scanner;
+import java.io.File;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.NoSuchElementException;
 
 /****************************************
  * Trip object and related methods
@@ -58,60 +65,74 @@ public class Trip
         cities.get(arrayIndex).setStop(duration);
     }
 
-    // method to save trip info to file -- CHANGE TO MAKE APPEND RATHER THSN REPLACE --
-    public void saveTrip()
+    // Save the trip to a new file selected by the user.
+    public void saveTrip(String fileName) throws IOException
     {
-        int i;
-        // save trip information to "Save.txt"
-        try (PrintWriter writer = new PrintWriter("Save.txt"))
+        // Create the file only if it does not already exist.
+        try (BufferedWriter writer = Files.newBufferedWriter(
+            Path.of(fileName),
+            StandardOpenOption.CREATE_NEW,
+            StandardOpenOption.WRITE))
         {
-            // define start of trip
-            writer.println("{");
+            // Write the start of the trip and its name.
+            writer.write("{\n");
+            writer.write(name + "\n");
 
-            // print name of trip
-            writer.printf("%s\n", name);
-
-            // print all info in segments
-            for(i = 0; i < segments.size(); i++)
+            // Preserve the origin when the trip has no segments yet.
+            if (segments.isEmpty() && !cities.isEmpty())
             {
-                writer.printf("%s", segments.get(i).toString());
+                writer.write("&origin:\n");
+                writer.write(cities.get(0).name + "\n");
             }
 
-            // Save the route position and duration of each stop.
-            for (i = 0; i < cities.size(); i++)
+            // Write each route segment.
+            for (tripSegment segment : segments)
+            {
+                writer.write(segment.toString());
+            }
+
+            // Write each stop's route position and duration.
+            for (int i = 0; i < cities.size(); i++)
             {
                 City city = cities.get(i);
 
                 if (city.stop)
                 {
-                    writer.println("&stop:");
-                    writer.println(i);
-                    writer.println(city.stopLength);
+                    writer.write("&stop:\n");
+                    writer.write(i + "\n");
+                    writer.write(city.stopLength + "\n");
                 }
             }
-            
-            // end of trip info
-            writer.println("}");
-        }
-        catch (FileNotFoundException e)
-        {
-            System.out.println("file not found: " + e.getMessage());
+
+            // Mark the end of the saved trip.
+            writer.write("}\n");
         }
     }
 
-    public static ArrayList<Trip> loadTrip()
+    // Check a required marker in the saved trip.
+    private static void expectSavedLine(Scanner reader, String expected)
+        throws IOException
+    {
+        if (!reader.nextLine().equals(expected))
+        {
+            throw new IOException("Invalid saved trip format.");
+        }
+    }
+
+    // Read trips from the file selected by the user.
+    public static ArrayList<Trip> loadTrip(File file) throws IOException
     {
         ArrayList<Trip> trips = new ArrayList<>();
         String line;
         Trip currentTrip;
 
-        try (Scanner fileReader = new Scanner(new File("Save.txt")))
+        try (Scanner fileReader = new Scanner(file, StandardCharsets.UTF_8.name()))
         {
             while (fileReader.hasNextLine())
             {
                 if (fileReader.nextLine().equals("{"))
                 {
-                            // Create trip using saved name
+                    // Create trip using saved name
                     currentTrip = new Trip(fileReader.nextLine());
 
                     line = fileReader.nextLine();
@@ -121,24 +142,21 @@ public class Trip
                         if (line.equals("&tripSegment:"))
                         {
                             // Read first city
-                            fileReader.nextLine(); // Skip +City
+                            expectSavedLine(fileReader, "+City"); // Skip +City
                             String city1Name = fileReader.nextLine();
-                            int city1Timezone = parseSavedInteger(
-                                fileReader.nextLine());
-                            fileReader.nextLine(); // Skip -
+                            int city1Timezone = parseSavedInteger(fileReader.nextLine());
+                            expectSavedLine(fileReader, "-"); // Skip -
 
                             // Read second city
-                            fileReader.nextLine(); // Skip +City
+                            expectSavedLine(fileReader, "+City"); // Skip +City
                             String city2Name = fileReader.nextLine();
-                            int city2Timezone = parseSavedInteger(
-                                fileReader.nextLine());
-                            fileReader.nextLine(); // Skip -
+                            int city2Timezone = parseSavedInteger(fileReader.nextLine());
+                            expectSavedLine(fileReader, "-"); // Skip -
 
                             // Read travel time
-                            double interval = Double.parseDouble(
-                                fileReader.nextLine());
+                            double interval = Double.parseDouble(fileReader.nextLine());
 
-                            fileReader.nextLine(); // Skip !
+                            expectSavedLine(fileReader, "!"); // Skip !
 
                             // Add origin if this is the first segment
                             if (currentTrip.cities.isEmpty())
@@ -155,6 +173,11 @@ public class Trip
                             currentTrip.segments.get(currentTrip.segments.size() - 1)
                                 .setInterval(interval);
                         }
+                        else if (line.equals("&origin:"))
+                        {
+                            // Restore the origin of a trip that has no segments.
+                            currentTrip.addOrigin(fileReader.nextLine());
+                        }
                         else if (line.equals("&stop:"))
                         {
                             // Read the saved route position and stop duration.
@@ -164,6 +187,11 @@ public class Trip
                             // Restore the stop on the matching city in the route.
                             currentTrip.addStop(cityIndex, duration);
                         }
+                        else
+                        {
+                            // Report a record that the loader does not recognize.
+                            throw new IOException("Unrecognized record in saved trip.");
+                        }
 
                         line = fileReader.nextLine();
                     }
@@ -171,49 +199,27 @@ public class Trip
                     // Add completed trip to ArrayList
                     trips.add(currentTrip);
                 }
+                else
+                {
+                    // Report text that does not begin a saved trip.
+                    throw new IOException("Invalid saved trip format.");
+                }
+            }
+
+            // Report an error encountered while reading the file.
+            if (fileReader.ioException() != null)
+            {
+                throw fileReader.ioException();
             }
         }
-        catch (FileNotFoundException e)
+        catch (NoSuchElementException | IllegalArgumentException | IndexOutOfBoundsException | ArithmeticException e)
         {
-            System.out.println("file not found: " + e.getMessage());
+            // Report incomplete records and invalid saved values.
+            throw new IOException("The saved trip is incomplete or invalid.", e);
         }
 
         return trips;
     }
-
-
-    /**
-     * 
-     * Old calculateTimes() 
-     * 
-     */
-    // public void calculateTimes()
-    // {
-	// 	double time = start;
-    //     double tempTZ;
-        
-    //     for (tripSegment segment : segments)
-    //     {
-    //         //add time between cities
-    //         time = time + segment.interval;
-            
-    //         //check for stop
-    //         if(segment.city2.stop == true)
-    //         {
-    //             time = time + segment.city2.stopLength;   
-    //         }
-            
-    //         //compare and add timezone changes
-    //         tempTZ = (segment.city1.timezone - segment.city2.timezone) * -1;
-    //         if(tempTZ != 0)
-    //         {
-    //             time = time + tempTZ;
-    //         }
-            
-    //         //set arrival time for city
-    //         segment.city2.setArrivalTime(time);
-    //     }
-    // }
 
     // Calculate and store the arrival date and time for each destination.
     public void calculateTimes(LocalDateTime start)

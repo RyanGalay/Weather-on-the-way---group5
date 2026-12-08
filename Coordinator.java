@@ -1,5 +1,7 @@
 import java.util.ArrayList;
 import java.time.LocalDateTime;
+import java.io.File;
+import java.io.IOException;
 
 /****************************************************
  * Coordinator class
@@ -65,28 +67,31 @@ public class Coordinator
         trip.addStop(0, duration);
     }
 
-    public void saveTrip()
+    // Save the current trip using the requested file name.
+    public void saveTrip(String fileName) throws IOException
     {
-        // call save trip in trip
-        trip.saveTrip();
+        // Require a current trip before attempting to save.
+        if (trip == null)
+        {
+            throw new IllegalStateException("Create a trip before saving.");
+        }
+
+        trip.saveTrip(fileName);
     }
 
-    public void loadTrip(String name)
+    public void loadTrip(File file) throws IOException
     {
-        // revieve list of loaded trips
-        int i;
-        ArrayList<Trip> trips = Trip.loadTrip();
+        // Read the selected file before replacing the current trip.
+        ArrayList<Trip> trips = Trip.loadTrip(file);
 
-        // search for desired trip in list
-        for(i = 0; i < trips.size(); i++)
+        // Require one complete trip with an origin.
+        if (trips.size() != 1 || trips.get(0).cities.isEmpty())
         {
-            // Compare the saved trip's name with the requested name.
-            if (trips.get(i).name.equals(name))
-            {
-                // set current trip to trip at index
-                trip = trips.get(i);
-            }
+            throw new IOException("The file must contain one trip with an origin.");
         }
+
+        // Make the loaded trip the current trip.
+        trip = trips.get(0);
     }
 
 

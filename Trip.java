@@ -3,12 +3,14 @@ import java.util.ArrayList;
 import java.io.PrintWriter;
 import java.io.File;
 import java.util.Scanner;
+import java.time.LocalDateTime;
+
 /****************************************
  * Trip object and related methods
  *
- * Nov 27 2026
  *
- * Ryan Galay
+ * @uthor Ryan Galay, Anyanwu Benedict Chukwuemeka
+ * @version Dec 7, 2026
  ****************************************/
 
 public class Trip
@@ -157,31 +159,58 @@ public class Trip
         return trip;
     }
 
-    public void calculateTimes()
-    {
-		double time = start;
-        double tempTZ;
+    /**
+     * 
+     * Old calculateTimes() 
+     * 
+     */
+    // public void calculateTimes()
+    // {
+	// 	double time = start;
+    //     double tempTZ;
         
+    //     for (tripSegment segment : segments)
+    //     {
+    //         //add time between cities
+    //         time = time + segment.interval;
+            
+    //         //check for stop
+    //         if(segment.city2.stop == true)
+    //         {
+    //             time = time + segment.city2.stopLength;   
+    //         }
+            
+    //         //compare and add timezone changes
+    //         tempTZ = (segment.city1.timezone - segment.city2.timezone) * -1;
+    //         if(tempTZ != 0)
+    //         {
+    //             time = time + tempTZ;
+    //         }
+            
+    //         //set arrival time for city
+    //         segment.city2.setArrivalTime(time);
+    //     }
+    // }
+
+    // Calculate and store the arrival date and time for each destination.
+    public void calculateTimes(LocalDateTime start)
+    {
+        LocalDateTime currentTime = start;
+
         for (tripSegment segment : segments)
         {
-            //add time between cities
-            time = time + segment.interval;
-            
-            //check for stop
-            if(segment.city2.stop == true)
+            // Add the segment's travel time, which is stored in minutes.
+            long travelSeconds = Math.round(segment.interval * 60);
+            currentTime = currentTime.plusSeconds(travelSeconds);
+
+            // Record arrival before spending any stop time in the city.
+            segment.city2.setForecastArrivalTime(currentTime);
+
+            // Add the stop duration before travelling to the next city.
+            if (segment.city2.stop)
             {
-                time = time + segment.city2.stopLength;   
+                currentTime = currentTime.plusMinutes(segment.city2.stopLength);
             }
-            
-            //compare and add timezone changes
-            tempTZ = (segment.city1.timezone - segment.city2.timezone) * -1;
-            if(tempTZ != 0)
-            {
-                time = time + tempTZ;
-            }
-            
-            //set arrival time for city
-            segment.city2.setArrivalTime(time);
         }
     }
     
@@ -191,22 +220,23 @@ public class Trip
         plan = new weatherPlan();
     }
 
-    // method to retrieve weather information for whole trip
-    public void getForecast(String service)
+    // Retrieve and store a forecast for each destination after the origin.
+    public void getForecast(EnvironmentCanadaConnector connector)
     {
-        int i;
-
-        // for each city
-        for(i = 1; i < cities.size(); i++)
+        for (int i = 1; i < cities.size(); i++)
         {
-            if(cities.get(i).name == "Moncton")
+            City city = cities.get(i);
+            LocalDateTime arrivalTime = city.getForecastArrivalTime();
+
+            // Require an arrival time before requesting this city's forecast.
+            if (arrivalTime == null)
             {
-                plan.weather.add("30% chance of rain");
+                throw new IllegalStateException("Calculate arrival times before requesting a forecast for " + city.name);
             }
-            else if (cities.get(i).name == "Halifax")
-            {
-                plan.weather.add("10% chance of rain");
-            }
+
+            // Request the rain percentage and add it to the weather plan.
+            int chanceOfRain = connector.getForecast(city.name, arrivalTime);
+            plan.addEntry(city.name, arrivalTime, chanceOfRain);
         }
     }
 

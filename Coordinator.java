@@ -1,4 +1,6 @@
 import java.util.ArrayList;
+import java.time.LocalDateTime;
+
 /****************************************************
  * Coordinator class
  * 
@@ -98,12 +100,25 @@ public class Coordinator
 
     }
 
-    public String requestForecast(int startTime)
+    // Prepare and return the forecast plan for the current trip.
+    public String requestForecast(LocalDateTime startTime)
     {
-        // use calculate times
-        // use initForecastPlan
+        // Require a trip and a start date and time before requesting forecasts.
+        if (trip == null || startTime == null)
+        {
+            throw new IllegalStateException("Create a trip and provide a start date and time first.");
+        }
+
+        // Calculate each destination's arrival date and time.
+        trip.calculateTimes(startTime);
+
+        // Create a fresh plan for this forecast request.
+        trip.initForecastPlan();
+
+        // Retrieve the precipitation forecast for each destination.
         trip.getForecast(environmentCanadaConnector);
-        String display = trip.prepDisplay();
-        return display;
+
+        // Return the prepared plan text for the UI to display.
+        return trip.prepDisplay();
     }
 }

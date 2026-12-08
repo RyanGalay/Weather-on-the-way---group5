@@ -8,16 +8,19 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
+import java.time.LocalDateTime;
+import java.lang.classfile.Label;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
 
+import javax.swing.text.html.ListView;
+
 public class UI extends Application {
 
     private final Coordinator coordinator = Init.initialize();
-    private final requestForecast forecastRequester = new requestForecast();
     private final ObservableList<String> routeItems = FXCollections.observableArrayList();
     private Trip currentTrip;
 
@@ -73,7 +76,7 @@ public class UI extends Application {
 
         HBox scheduleRow = new HBox(10,
                 new Label("Date:"), datePicker,
-                new Label("Start Time:"), startTimeField,
+                new Label("Start Time (UTC):"), startTimeField,
                 getPlanBtn
         );
         scheduleRow.setAlignment(Pos.CENTER_LEFT);
@@ -89,7 +92,8 @@ public class UI extends Application {
                 outputArea.setText("Enter a starting city.");
                 return;
             }
-            currentTrip = new Trip(origin + " Trip");
+            coordinator.startTrip(origin + " Trip");
+            currentTrip = coordinator.trip;
             currentTrip.addOrigin(origin);
             refreshRouteList(routeListView);
             tripStatusLabel.setText("Trip: " + currentTrip.name);
@@ -163,9 +167,20 @@ public class UI extends Application {
                 outputArea.setText("Enter a valid date and start time (e.g., 9:00am).");
                 return;
             }
-            int minutesFromMidnight = time.getHour() * 60 + time.getMinute();
-            String planText = forecastRequester.requestForecast(minutesFromMidnight, currentTrip);
-            outputArea.setText(planText);
+            // Combine the selected date and time for the UTC forecast request.
+            LocalDateTime startTime = LocalDateTime.of(date, time);
+
+            try
+            {
+                // Request the trip forecast and display the returned plan.
+                String planText = coordinator.requestForecast(startTime);
+                outputArea.setText(planText);
+            }
+            catch (IllegalArgumentException | IllegalStateException ex)
+            {
+                // Display a forecast or connection error to the user.
+                outputArea.setText(ex.getMessage());
+            }
         });
 
         VBox root = new VBox(12,

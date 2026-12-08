@@ -1,10 +1,10 @@
+import java.time.LocalDateTime;
 
 /****************************************
 * city object and related methods
 * 
-* Nov 27 2026
-* 
-* Ryan Galay
+ * @uthor Ryan Galay, Anyanwu Benedict Chukwuemeka
+ * @version Dec 7, 2026
 ****************************************/
 
 public class City
@@ -14,6 +14,7 @@ public class City
 	boolean stop;
 	int stopLength;
 	double arrivalTime;
+    private LocalDateTime forecastArrivalTime;
 
 	// city constructor
 	public City(String name, int timezone)
@@ -47,6 +48,18 @@ public class City
 	{
 		this.arrivalTime = arrivalTime;
 	}
+
+    // Return the arrival date and time used to retrieve the forecast.
+    public LocalDateTime getForecastArrivalTime()
+    {
+        return forecastArrivalTime;
+    }
+
+    // Store the calculated arrival date and time.
+    public void setForecastArrivalTime(LocalDateTime arrivalTime)
+    {
+        this.forecastArrivalTime = arrivalTime;
+    }
 
 	public String toString()
 	{

@@ -3,7 +3,7 @@ import java.util.ArrayList;
  * Coordinator class
  * 
  * @author Anyanwu Benedict Chukwuemeka, Ryan Galay
- * @version Nov 29, 2026
+ * @version Dec 7, 2026
  ***************************************************/
 
 
@@ -102,7 +102,7 @@ public class Coordinator
     {
         // use calculate times
         // use initForecastPlan
-        trip.getForecast("Weather Canada");
+        trip.getForecast(environmentCanadaConnector);
         String display = trip.prepDisplay();
         return display;
     }

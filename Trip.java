@@ -1,7 +1,5 @@
-import java.io.FileNotFoundException;
+import java.io.*;
 import java.util.ArrayList;
-import java.io.PrintWriter;
-import java.io.File;
 import java.util.Scanner;
 import java.time.LocalDateTime;
 import java.math.BigDecimal;
@@ -63,7 +61,7 @@ public class Trip
     {
         int i;
         // save trip information to "Save.txt"
-        try (PrintWriter writer = new PrintWriter("Save.txt"))
+        try (PrintWriter writer = new PrintWriter(new FileWriter("Save.txt", true)))
         {
             // define start of trip
             writer.println("{");
@@ -96,6 +94,10 @@ public class Trip
         catch (FileNotFoundException e)
         {
             System.out.println("file not found: " + e.getMessage());
+        }
+        catch (IOException e)
+        {
+            System.out.println("IOException: " + e.getMessage());
         }
     }
 
@@ -272,6 +274,6 @@ public class Trip
     // Returns the current current forecast
     public String prepDisplay()
     {
-        return prepDisplay.prepare(plan);
+        return plan.toString();
     }
 }

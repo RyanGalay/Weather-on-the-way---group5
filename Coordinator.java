@@ -59,10 +59,10 @@ public class Coordinator
         return success;
     }
 
-    public void addStop(String name, int duration)
+    public void addStop(int arrayIndex, int duration)
     {
-        // replace 0 with name when addStop better represents sequence diagram
-        trip.addStop(0, duration);
+        // call add stop in trip
+        trip.addStop(arrayIndex, duration);
     }
 
     public void saveTrip()

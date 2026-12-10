@@ -531,8 +531,8 @@ public class UI extends Application {
         });
 
         HBox forecastRow = new HBox(10,
-                new Label("Departure Date:"), datePicker,
-                new Label("Start Time:"), timeField,
+                new Label("Departure Date (UTC):"), datePicker,
+                new Label("Start Time (UTC):"), timeField,
                 forecastBtn
         );
         forecastRow.setAlignment(Pos.CENTER_LEFT);

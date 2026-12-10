@@ -526,7 +526,11 @@ public class UI extends Application {
                 refreshRouteGraph();
                 postSummary(planText);
             } catch (IllegalArgumentException | IllegalStateException ex) {
-                postSummary(ex.getMessage());
+                cacheForecastEntries();
+                refreshRouteGraph();
+                
+                String planText = coordinator.trip.prepDisplay();
+                postSummary(planText + "\n\n" + ex.getMessage());
             }
         });
 

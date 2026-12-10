@@ -11,6 +11,8 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -218,7 +220,8 @@ public class EnvironmentCanadaConnector
         // Report when the requested hour is outside the available hourly forecast.
         throw new IllegalArgumentException(
             "No hourly forecast is available for " + cityName
-            + " at " + forecastHour + " UTC."
+            + " on " + forecastHour.format(DateTimeFormatter.ofPattern(
+            "MMM d, uuuu 'at' h:mm a", Locale.ENGLISH)) + " UTC."
         );
     }
 }
